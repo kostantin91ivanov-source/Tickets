@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mein Ticket</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mein Ticket" />
+  <meta name="theme-color" content="#E2001A" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <style>
+    :root {
+      --db-red: #E2001A;
+      --bg-gray: #F4F5F7;
+      --card-bg: #FFFFFF;
+      --border-color: #DCDFE4;
+      --text-main: #111418;
+      --text-muted: #7B818A;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: #1A1C20;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-gray);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header {
+      background-color: var(--db-red);
+      color: #FFFFFF;
+      padding-top: calc(12px + var(--safe-top));
+      padding-bottom: 14px;
+      padding-left: 16px;
+      padding-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .header-btn {
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      text-align: center;
+    }
+
+    .header-spacer {
+      width: 32px;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 24px 12px;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .top-badge-card {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .dticket-wordmark {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #16181D;
+    }
+
+    .qr-card {
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #aztec-canvas {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .carrier-card {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .transdev-block {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .transdev-texts {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .transdev-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #D71920;
+      letter-spacing: -0.4px;
+    }
+
+    .transdev-sub {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #D71920;
+      margin-top: 1px;
+    }
+
+    .dticket-small-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dticket-wordmark-sm {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #16181D;
+    }
+
+    .section-heading {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #7D838C;
+      margin: 12px 2px 7px 2px;
+    }
+
+    .details-card {
+      padding: 12px 14px;
+    }
+
+    .detail-group {
+      margin-bottom: 12px;
+    }
+
+    .detail-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dates-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .date-col-right {
+      text-align: left;
+    }
+
+    .passenger-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .passenger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #EEF0F3;
+      padding-bottom: 8px;
+    }
+
+    .passenger-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .profile-header {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background-color: var(--db-red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .profile-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .form-card {
+      padding: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #FAFAFB;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--db-red);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background-color: #EEF0F3;
+      color: var(--text-main);
+      border: none;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .bottom-nav {
+      background-color: #FFFFFF;
+      border-top: 1px solid #E2E5EA;
+      display: flex;
+      justify-content: space-around;
+      padding-top: 7px;
+      padding-bottom: calc(8px + var(--safe-bottom));
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #848A94;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .nav-item.active {
+      color: var(--db-red);
+      font-weight: 600;
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <button type="button" class="header-btn" id="btn-back" aria-label="Zurück">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div class="header-title" id="header-title">Mein Ticket</div>
+      <div class="header-spacer"></div>
+    </header>
+
+    <main class="content">
+      <!-- ВКЛАДКА 1: TICKETS -->
+      <section id="tab-tickets" class="tab-view active">
+        <div class="card top-badge-card">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+            <rect x="17" y="4" width="6" height="2.4" rx="1.2" fill="#181818"/>
+            <rect x="13" y="8" width="14" height="2.4" rx="1.2" fill="#181818"/>
+            <rect x="10" y="12" width="19" height="2.4" rx="1.2" fill="#181818"/>
+            <rect x="8" y="16" width="23" height="2.4" rx="1.2" fill="#DD0000"/>
+            <rect x="7" y="20" width="26" height="2.4" rx="1.2" fill="#DD0000"/>
+            <rect x="11" y="24" width="16" height="2.4" rx="1.2" fill="#DD0000"/>
+            <rect x="13" y="28" width="18" height="2.4" rx="1.2" fill="#FFCE00"/>
+            <rect x="15" y="32" width="14" height="2.4" rx="1.2" fill="#FFCE00"/>
+            <rect x="14" y="36" width="8" height="2.4" rx="1.2" fill="#FFCE00"/>
+          </svg>
+          <span class="dticket-wordmark">D-TICKET</span>
+        </div>
+
+        <div class="card qr-card">
+          <canvas id="aztec-canvas" width="330" height="330"></canvas>
+        </div>
+
+        <div class="card carrier-card">
+          <div class="transdev-block">
+            <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+              <path d="M27.5 8.5C24.5 6.3 20.5 5.5 16.5 6.5C9.5 8.3 5.3 15.4 7.1 22.4C8.9 29.4 16 33.6 23 31.8C26.8 30.8 29.8 28.3 31.5 25" stroke="#D71920" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M13 15.5L32.5 13L25.5 26.5L22.5 19.5L13 15.5Z" fill="#D71920"/>
+              <path d="M14 27L22.5 19.5" stroke="#D71920" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <div class="transdev-texts">
+              <span class="transdev-name">transdev</span>
+              <span class="transdev-sub">the mobility company</span>
+            </div>
+          </div>
+
+          <div class="dticket-small-block">
+            <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+              <rect x="17" y="4" width="6" height="2.4" rx="1.2" fill="#181818"/>
+              <rect x="13" y="8" width="14" height="2.4" rx="1.2" fill="#181818"/>
+              <rect x="10" y="12" width="19" height="2.4" rx="1.2" fill="#181818"/>
+              <rect x="8" y="16" width="23" height="2.4" rx="1.2" fill="#DD0000"/>
+              <rect x="7" y="20" width="26" height="2.4" rx="1.2" fill="#DD0000"/>
+              <rect x="11" y="24" width="16" height="2.4" rx="1.2" fill="#DD0000"/>
+              <rect x="13" y="28" width="18" height="2.4" rx="1.2" fill="#FFCE00"/>
+              <rect x="15" y="32" width="14" height="2.4" rx="1.2" fill="#FFCE00"/>
+              <rect x="14" y="36" width="8" height="2.4" rx="1.2" fill="#FFCE00"/>
+            </svg>
+            <span class="dticket-wordmark-sm">D-TICKET</span>
+          </div>
+        </div>
+
+        <div class="section-heading">Verbindungsdetails</div>
+
+        <div class="card details-card">
+          <div class="detail-group">
+            <div class="detail-label">Ausgegeben am</div>
+            <div class="detail-value" id="disp-issued">11.01.2026 15:00</div>
+          </div>
+          <div class="dates-row">
+            <div>
+              <div class="detail-label">Gültig von</div>
+              <div class="detail-value" id="disp-from">11.01.2026 15:00</div>
+            </div>
+            <div class="date-col-right">
+              <div class="detail-label">Gültig bis</div>
+              <div class="detail-value" id="disp-until">12.01.2026 15:00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-heading">Reisender</div>
+        <div class="card passenger-card">
+          <div class="passenger-row">
+            <span class="detail-label">Name</span>
+            <span class="detail-value" style="font-size: 14px;" id="disp-name">Konstantin Ivanov</span>
+          </div>
+          <div class="passenger-row">
+            <span class="detail-label">Geburtsdatum</span>
+            <span class="detail-value" style="font-size: 14px;" id="disp-dob">13.08.2010</span>
+          </div>
+          <div class="passenger-row">
+            <span class="detail-label">Geltungsbereich</span>
+            <span class="detail-value" style="font-size: 14px;">Deutschlandweit (2. Klasse)</span>
+          </div>
+          <div class="passenger-row">
+            <span class="detail-label">Ticket-ID</span>
+            <span class="detail-value" style="font-size: 14px;" id="disp-id">TD-9482-1101</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: KUNDENKONTO -->
+      <section id="tab-konto" class="tab-view">
+        <div class="card profile-header">
+          <div class="avatar" id="profile-avatar">KI</div>
+          <div>
+            <div class="profile-name" id="profile-name">Konstantin Ivanov</div>
+            <div class="profile-sub">Deutschland-Ticket Abo • Aktiv</div>
+          </div>
+        </div>
+
+        <div class="section-heading">Persönliche Daten</div>
+        <div class="card passenger-card">
+          <div class="passenger-row">
+            <span class="detail-label">Kundennummer</span>
+            <span class="detail-value" style="font-size: 14px;">849201742</span>
+          </div>
+          <div class="passenger-row">
+            <span class="detail-label">Geburtsdatum</span>
+            <span class="detail-value" style="font-size: 14px;" id="profile-dob">13.08.2010</span>
+          </div>
+          <div class="passenger-row">
+            <span class="detail-label">Tarif</span>
+            <span class="detail-value" style="font-size: 14px;">D-Ticket (58,00 € / Monat)</span>
+          </div>
+          <div class="passenger-row">
+            <span class="detail-label">Zahlungsart</span>
+            <span class="detail-value" style="font-size: 14px;">SEPA-Lastschrift</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: EINSTELLUNGEN -->
+      <section id="tab-settings" class="tab-view">
+        <div class="section-heading">Ticket-Daten bearbeiten</div>
+        <div class="card form-card">
+          <div class="form-group">
+            <label for="inp-name">Name des Reisenden</label>
+            <input type="text" id="inp-name" value="Konstantin Ivanov" />
+          </div>
+          <div class="form-group">
+            <label for="inp-dob">Geburtsdatum</label>
+            <input type="text" id="inp-dob" value="13.08.2010" />
+          </div>
+          <div class="form-group">
+            <label for="inp-from">Ausgegeben am / Gültig von</label>
+            <input type="text" id="inp-from" value="11.01.2026 15:00" />
+          </div>
+          <div class="form-group">
+            <label for="inp-until">Gültig bis</label>
+            <input type="text" id="inp-until" value="12.01.2026 15:00" />
+          </div>
+          <button type="button" class="btn-primary" id="btn-save">Änderungen speichern</button>
+          <button type="button" class="btn-secondary" id="btn-regen">Neuen Aztec-Code generieren</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Нижняя панель -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="tickets">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M20 12c0-1.1.9-2 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2zm-7 5.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/>
+        </svg>
+        <span>Tickets</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="konto">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+        <span>Kundenkonto</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+        </svg>
+        <span>Einstellungen</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'dticket_saved_data_v1';
+      var currentSeed = 20260111;
+
+      function drawAztecCode(seed) {
+        var canvas = document.getElementById('aztec-canvas');
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var size = 67;
+        var cell = canvas.width / size;
+        var mid = Math.floor(size / 2);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        var s = seed || 20260111;
+        function rand() {
+          s = (s * 1664525 + 1013904223) % 4294967296;
+          return s / 4294967296;
+        }
+
+        ctx.fillStyle = '#0D0E10';
+        for (var y = 0; y < size; y++) {
+          for (var x = 0; x < size; x++) {
+            var dx = Math.abs(x - mid);
+            var dy = Math.abs(y - mid);
+            var dist = Math.max(dx, dy);
+
+            if (dist <= 6) {
+              if (dist === 0 || dist === 2 || dist === 4 || dist === 6) {
+                ctx.fillRect(Math.floor(x * cell), Math.floor(y * cell), Math.ceil(cell), Math.ceil(cell));
+              }
+            } else {
+              if (x === mid || y === mid) {
+                if ((x + y) % 2 === 0) {
+                  ctx.fillRect(Math.floor(x * cell), Math.floor(y * cell), Math.ceil(cell), Math.ceil(cell));
+                }
+              } else if (rand() > 0.49) {
+                ctx.fillRect(Math.floor(x * cell), Math.floor(y * cell), Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+        }
+      }
+
+      function setupiOSIcon() {
+        try {
+          var iconCanvas = document.createElement('canvas');
+          iconCanvas.width = 180;
+          iconCanvas.height = 180;
+          var ctx = iconCanvas.getContext('2d');
+
+          ctx.fillStyle = '#E2001A';
+          ctx.fillRect(0, 0, 180, 180);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(24, 52, 132, 76);
+
+          ctx.fillStyle = '#16181D';
+          ctx.font = 'bold 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('D-TICKET', 90, 90);
+
+          var iconEl = document.getElementById('apple-touch-icon');
+          if (iconEl) {
+            iconEl.setAttribute('href', iconCanvas.toDataURL('image/png'));
+          }
+        } catch (e) {}
+      }
+
+      function switchTab(tab) {
+        var views = document.querySelectorAll('.tab-view');
+        for (var i = 0; i < views.length; i++) {
+          views[i].classList.remove('active');
+        }
+        var navs = document.querySelectorAll('.nav-item');
+        for (var j = 0; j < navs.length; j++) {
+          navs[j].classList.remove('active');
+          if (navs[j].getAttribute('data-tab') === tab) {
+            navs[j].classList.add('active');
+          }
+        }
+
+        var target = document.getElementById('tab-' + tab);
+        if (target) target.classList.add('active');
+
+        var titles = {
+          tickets: 'Mein Ticket',
+          konto: 'Kundenkonto',
+          settings: 'Einstellungen'
+        };
+        document.getElementById('header-title').textContent = titles[tab] || 'Mein Ticket';
+      }
+
+      function applyData(data) {
+        document.getElementById('disp-name').textContent = data.name;
+        document.getElementById('profile-name').textContent = data.name;
+        document.getElementById('disp-dob').textContent = data.dob;
+        document.getElementById('profile-dob').textContent = data.dob;
+        document.getElementById('disp-issued').textContent = data.from;
+        document.getElementById('disp-from').textContent = data.from;
+        document.getElementById('disp-until').textContent = data.until;
+
+        document.getElementById('inp-name').value = data.name;
+        document.getElementById('inp-dob').value = data.dob;
+        document.getElementById('inp-from').value = data.from;
+        document.getElementById('inp-until').value = data.until;
+
+        var parts = data.name.split(' ');
+        var initials = '';
+        for (var i = 0; i < parts.length && initials.length < 2; i++) {
+          if (parts[i].length > 0) initials += parts[i][0].toUpperCase();
+        }
+        document.getElementById('profile-avatar').textContent = initials || 'KI';
+      }
+
+      function loadSavedData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            applyData(parsed);
+            if (parsed.seed) currentSeed = parsed.seed;
+          }
+        } catch (e) {}
+      }
+
+      function saveData() {
+        var data = {
+          name: document.getElementById('inp-name').value.trim() || 'Konstantin Ivanov',
+          dob: document.getElementById('inp-dob').value.trim() || '13.08.2010',
+          from: document.getElementById('inp-from').value.trim() || '11.01.2026 15:00',
+          until: document.getElementById('inp-until').value.trim() || '12.01.2026 15:00',
+          seed: currentSeed
+        };
+        applyData(data);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+        switchTab('tickets');
+      }
+
+      // Привязка кнопок навигации
+      var navButtons = document.querySelectorAll('.nav-item');
+      for (var k = 0; k < navButtons.length; k++) {
+        navButtons[k].addEventListener('click', function () {
+          switchTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      document.getElementById('btn-back').addEventListener('click', function () {
+        switchTab('tickets');
+      });
+
+      document.getElementById('btn-save').addEventListener('click', saveData);
+
+      document.getElementById('btn-regen').addEventListener('click', function () {
+        currentSeed = Math.floor(Math.random() * 9999999) + 1;
+        drawAztecCode(currentSeed);
+        saveData();
+      });
+
+      // Запуск
+      loadSavedData();
+      drawAztecCode(currentSeed);
+      setupiOSIcon();
+    })();
+  </script>
+</body>
+</html>
